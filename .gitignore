@@ -1,0 +1,37 @@
+# Secrets
+**/.env
+**/.credentials.json
+**/access.json
+**/settings.local.json
+
+# Per-user / runtime state
+**/.claude.json
+**/sessions/
+**/session-env/
+**/shell-snapshots/
+**/file-history/
+**/projects/
+**/plans/
+**/cache/
+**/logs/
+**/*.log
+**/history.jsonl
+**/bot.pid
+**/*.pid
+
+# Plugin caches (regenerated on install)
+**/plugins/cache/
+**/plugins/marketplaces/
+**/plugins/data/
+**/install-counts-cache.json
+
+# Editor / OS
+.DS_Store
+*.swp
+*.bak
+*.bak.*
+
+# Word-Anleitung gehört NICHT ins Repo (Skool-only)
+community-anleitung.md
+community-anleitung.docx
+*.docx

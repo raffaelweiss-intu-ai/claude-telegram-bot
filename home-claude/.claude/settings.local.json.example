@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node *)",
+      "Bash(mkdir -p /home/claude/.claude/channels/telegram/approved)",
+      "Bash(echo -n \"YOUR_TELEGRAM_USER_ID\")"
+    ]
+  }
+}
