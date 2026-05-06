@@ -5,7 +5,7 @@
 Ab Claude Code v2.1.87 verlangt der TUI-Modus eine echte TTY. systemd liefert keine. Lösung: `script -qefc "<cmd>" /dev/null` legt eine Pseudo-TTY um den Prozess.
 
 ```ini
-ExecStart=/usr/bin/script -qefc "/usr/bin/claude --channels plugin:telegram@claude-plugins-official --dangerously-skip-permissions" /dev/null
+ExecStart=/usr/bin/script -qefc "/home/claude/.local/bin/claude --channels plugin:telegram@claude-plugins-official --dangerously-skip-permissions" /dev/null
 ```
 
 - `-q` = quiet, kein "Script started"-Banner
@@ -31,15 +31,23 @@ Channel-State liegt unter `~claude/.claude/channels/telegram/`:
 - `access.json` — Allowlist + Group-Policies
 - `bot.pid` — PID des Long-Poller-Prozesses
 
-## Auto-Updater abschalten
+## Auto-Updater abschalten + wöchentlicher Update-Timer
 
-claude-User hat keine Schreibrechte auf `/usr/lib/node_modules/`. Auto-Update scheitert → TUI zeigt dauerhaft "Auto-update failed" Status. Fix:
+Claude Code wird via Native-Installer (`~/.local/bin/claude`) als claude-User installiert — Schreibrechte sind also vorhanden. Der eingebaute Auto-Updater wird trotzdem deaktiviert:
 
 ```ini
 Environment="DISABLE_AUTOUPDATER=1"
 ```
 
-Updates dann manuell als root.
+Grund: Der Auto-Updater patcht die Binary unter dem laufenden Prozess (Drift In-Memory ↔ Disk), kann TUI-Status spammen und bei Breaking-Changes spontan Crashes auslösen.
+
+Stattdessen läuft `claude-telegram-update.timer` jeden Sonntag um 04:00 (±15 min) und führt `claude update` + `systemctl restart claude-telegram` aus — kontrolliertes Update-Fenster mit geplantem Restart.
+
+Sofort-Update manuell:
+```bash
+sudo -iu claude /home/claude/.local/bin/claude update
+sudo systemctl restart claude-telegram.service
+```
 
 ## Berechtigungs-Architektur
 

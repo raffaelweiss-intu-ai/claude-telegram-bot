@@ -55,21 +55,29 @@ sudo ls -lt /home/claude/.cache/claude-cli-nodejs/-home-claude-workspace/mcp-log
 sudo tail -f /home/claude/.cache/claude-cli-nodejs/-home-claude-workspace/mcp-logs-plugin-telegram-telegram/$(sudo ls -t /home/claude/.cache/claude-cli-nodejs/-home-claude-workspace/mcp-logs-plugin-telegram-telegram/ | head -1)
 ```
 
-## Auto-Updater-Problem
+## Auto-Updater abschalten + Update-Strategie
 
-`/usr/bin/claude` ist root-owned, claude-User darf `npm install -g` nicht ausführen → Auto-Updater scheitert dauerhaft, spammt TUI-Status.
+Claude Code wird via Native-Installer in `/home/claude/.local/bin/claude` installiert (User-eigene Versionen-Verwaltung, kein system-weites npm). Auto-Updater ist trotzdem deaktiviert (`Environment="DISABLE_AUTOUPDATER=1"` in der Service-Unit), weil der Auto-Updater die Binary unter dem laufenden Prozess patcht — Drift, TUI-Spam, Crash-Risiko bei Breaking-Changes.
 
-**Fix:** `Environment="DISABLE_AUTOUPDATER=1"` in der Service-Unit (bereits gesetzt). Updates manuell als root:
+**Geplante Updates** übernimmt `claude-telegram-update.timer` (Sonntag 04:00 ±15 min): führt `claude update` als claude-User aus + `systemctl restart claude-telegram.service`.
+
+**Sofort-Update manuell:**
 ```bash
-sudo npm install -g @anthropic-ai/claude-code
+sudo -iu claude /home/claude/.local/bin/claude update
 sudo systemctl restart claude-telegram.service
+```
+
+**Timer-Status prüfen:**
+```bash
+systemctl list-timers claude-telegram-update.timer
+sudo journalctl -u claude-telegram-update.service -n 50
 ```
 
 ## Wenn der Bot komplett kaputt ist
 
 1. Service stoppen: `sudo systemctl stop claude-telegram.service`
 2. Als claude einloggen: `sudo -iu claude`
-3. Manuell starten und beobachten: `claude --channels plugin:telegram@claude-plugins-official`
+3. Manuell starten und beobachten: `/home/claude/.local/bin/claude --channels plugin:telegram@claude-plugins-official`
 4. Login + Permissions checken: `/login`, `/plugin list`
 5. Bot-Token-Datei prüfen: `cat ~/.claude/channels/telegram/.env`
 6. Allowlist prüfen: `cat ~/.claude/channels/telegram/access.json`
