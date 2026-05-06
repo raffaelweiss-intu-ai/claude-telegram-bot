@@ -8,10 +8,10 @@ Type=simple
 User=claude
 WorkingDirectory=/home/claude/workspace
 Environment="HOME=/home/claude"
-Environment="PATH=/home/claude/.bun/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PATH=/home/claude/.local/bin:/home/claude/.bun/bin:/usr/local/bin:/usr/bin:/bin"
 Environment="TERM=xterm-256color"
 Environment="DISABLE_AUTOUPDATER=1"
-ExecStart=/usr/bin/script -qefc "/usr/bin/claude --channels plugin:telegram@claude-plugins-official --dangerously-skip-permissions" /dev/null
+ExecStart=/usr/bin/script -qefc "/home/claude/.local/bin/claude --channels plugin:telegram@claude-plugins-official --dangerously-skip-permissions" /dev/null
 Restart=on-failure
 RestartSec=10
 StandardOutput=append:/home/claude/.claude/logs/telegram.log
